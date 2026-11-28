@@ -140,9 +140,51 @@ def build_book_json(work_dir: Path, config: dict, out_json_path: Path) -> dict:
             }
         )
 
-    ch_openings = [pno for pno in range(narr_start, narr_end + 1) if pages_by_num[pno].get("page_role") == "chapter_opening"]
-    if not ch_openings:
-        ch_openings = [narr_start]
+    # Support both dedicated chapter-opening pages and mid-page chapter starts (`paragraph["starts_chapter"]`)
+    chapter_buckets: list[dict] = []
+    for pno in range(narr_start, narr_end + 1):
+        p = pages_by_num[pno]
+        paras = p.get("paragraphs", [])
+        if p.get("page_role") == "chapter_opening" or not chapter_buckets:
+            ch_num = p.get("chapter_number") or (len(chapter_buckets) + 1)
+            ch_title = p.get("chapter_title") or ""
+            chapter_buckets.append(
+                {
+                    "chapter_number": ch_num,
+                    "chapter_title": ch_title,
+                    "start_pdf_page": pno,
+                    "pages": [],
+                }
+            )
+
+        # Split page paragraphs if any paragraph explicitly begins a new mid-page chapter
+        seg_paras: list[dict] = []
+        seg_cont_prev = bool(p.get("continues_previous_paragraph"))
+        for idx_para, para in enumerate(paras):
+            sc = para.get("starts_chapter")
+            if sc and seg_paras:
+                seg_page = dict(p)
+                seg_page["paragraphs"] = seg_paras
+                seg_page["continues_previous_paragraph"] = seg_cont_prev
+                seg_page["continues_on_next_page"] = False
+                chapter_buckets[-1]["pages"].append(seg_page)
+                seg_paras = []
+                seg_cont_prev = False
+            if sc:
+                chapter_buckets.append(
+                    {
+                        "chapter_number": sc.get("chapter_number") or (len(chapter_buckets) + 1),
+                        "chapter_title": sc.get("chapter_title") or "",
+                        "start_pdf_page": pno,
+                        "pages": [],
+                    }
+                )
+            seg_paras.append(para)
+        if seg_paras or not paras:
+            seg_page = dict(p)
+            seg_page["paragraphs"] = seg_paras
+            seg_page["continues_previous_paragraph"] = seg_cont_prev
+            chapter_buckets[-1]["pages"].append(seg_page)
 
     chapters = []
     pages_with_uncertainties = []
@@ -153,14 +195,17 @@ def build_book_json(work_dir: Path, config: dict, out_json_path: Path) -> dict:
             for up in p["uncertain_passages"]:
                 unresolved_errors.append({"pdf_page_number": pno, **up})
 
-    for idx, s_pno in enumerate(ch_openings):
-        e_pno = (ch_openings[idx + 1] - 1) if (idx + 1 < len(ch_openings)) else narr_end
-        first_p = pages_by_num[s_pno]
-        ch_num = first_p.get("chapter_number") or (idx + 1)
-        ch_title = first_p.get("chapter_title") or ""
+    for bucket in chapter_buckets:
+        raw_ch_pages = bucket["pages"]
+        if not raw_ch_pages:
+            continue
+        s_pno = bucket["start_pdf_page"]
+        e_pno = raw_ch_pages[-1]["pdf_page_number"]
+        first_p = raw_ch_pages[0]
+        ch_num = bucket["chapter_number"]
+        ch_title = bucket["chapter_title"]
         ill_info = assets_manifest.get("chapters", {}).get(str(ch_num))
 
-        raw_ch_pages = [pages_by_num[pno] for pno in range(s_pno, e_pno + 1)]
         ch_pages_json = []
         for p in raw_ch_pages:
             pno = p["pdf_page_number"]
@@ -198,7 +243,7 @@ def build_book_json(work_dir: Path, config: dict, out_json_path: Path) -> dict:
                 "start_pdf_page": s_pno,
                 "end_pdf_page": e_pno,
                 "start_printed_page": first_p.get("printed_page_number"),
-                "end_printed_page": pages_by_num[e_pno].get("printed_page_number"),
+                "end_printed_page": raw_ch_pages[-1].get("printed_page_number"),
                 "illustration": (
                     {
                         "pdf_page_number": s_pno,
@@ -473,8 +518,14 @@ nav#toc a, ul.toc-list a { text-decoration: none; color: inherit; }
             if ch.get("illustration")
             else ""
         )
+        ch_heading_html = (
+            f'  <h1 class="chapter-title">{render_paragraph_xhtml(ctitle, [])}</h1>\n'
+            if ctitle
+            else f'  <h1 class="chapter-title">פרק {cnum}</h1>\n'
+        )
+        ch_num_html = f'  <p class="chapter-number">פרק {cnum}</p>\n' if ctitle else ""
         body_parts = [
-            f'<section epub:type="chapter">\n<div class="chapter-header">\n  <p class="chapter-number">פרק {cnum}</p>\n{ill_block}  <h1 class="chapter-title">{render_paragraph_xhtml(ctitle, [])}</h1>\n</div>'
+            f'<section epub:type="chapter">\n<div class="chapter-header">\n{ch_num_html}{ill_block}{ch_heading_html}</div>'
         ]
         for p_idx, para in enumerate(ch["reconstructed_paragraphs"]):
             if para.get("scene_break_before"):
@@ -497,11 +548,12 @@ nav#toc a, ul.toc-list a { text-decoration: none; color: inherit; }
         body_parts.append("</section>")
 
         cfname = f"ch_{cnum:02d}.xhtml"
+        ch_label_full = f"פרק {cnum}: {ctitle}" if ctitle else f"פרק {cnum}"
         (epub_work / "OEBPS/text" / cfname).write_text(
-            wrap_xhtml(f"פרק {cnum}: {ctitle}", "\n".join(body_parts), epub_type="bodymatter"),
+            wrap_xhtml(ch_label_full, "\n".join(body_parts), epub_type="bodymatter"),
             encoding="utf-8",
         )
-        spine_files.append((f"xhtml-ch-{cnum:02d}", f"text/{cfname}", f"פרק {cnum}: {ctitle}", ""))
+        spine_files.append((f"xhtml-ch-{cnum:02d}", f"text/{cfname}", ch_label_full, ""))
 
     for idx_em, em in enumerate(book_json["end_matter"]):
         if em.get("paragraphs"):
@@ -765,17 +817,20 @@ def build_vector_pdf(book_json: dict, work_dir: Path, toolchain_dir: Path, out_p
         cnum = ch["chapter_number"]
         ctitle_esc = render_paragraph_typst(ch["chapter_title"], [])
         ill_typ = f'#v(5mm)\n    #image("images/chapter_{cnum:02d}.png", width: 46%)' if ch.get("illustration") else ""
+        ch_outline_lbl = f"פרק {cnum}: {ctitle_esc}" if ctitle_esc else f"פרק {cnum}"
+        ch_visual_hdr = (
+            f'#text(size: 13pt, weight: "bold")[פרק {cnum}]\n    {ill_typ}\n    #v(5mm)\n    #text(size: 17pt, weight: "bold")[{ctitle_esc}]'
+            if ctitle_esc
+            else f'{ill_typ}\n    #text(size: 17pt, weight: "bold")[פרק {cnum}]'
+        )
         lines.append(
             f"""#pagebreak(weak: false)
 #block(breakable: false, width: 100%)[
   #show heading: none
-  #heading(level: 1, outlined: true)[פרק {cnum}: {ctitle_esc}]
+  #heading(level: 1, outlined: true)[{ch_outline_lbl}]
   #v(4mm)
   #align(center)[
-    #text(size: 13pt, weight: "bold")[פרק {cnum}]
-    {ill_typ}
-    #v(5mm)
-    #text(size: 17pt, weight: "bold")[{ctitle_esc}]
+    {ch_visual_hdr}
   ]
   #v(7mm)
 ]"""

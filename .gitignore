@@ -39,6 +39,15 @@ toolchain/
 *.tiff
 *.traineddata
 
+# Allow curated README demo visuals and public-domain sample deliverables
+!assets/*.png
+!assets/*.jpg
+!samples/**/*.pdf
+!samples/**/*.epub
+!samples/**/*.azw3
+!samples/**/*.png
+!samples/**/*.jpg
+
 # OS & editors
 .DS_Store
 Thumbs.db

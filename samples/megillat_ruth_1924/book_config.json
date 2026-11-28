@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "title": "מְגִלַּת רוּת",
+    "subtitle": "Libri Ruth Textum Hebraicum (Rome, 1924)",
+    "original_title": "רוּת",
+    "author": "סֵפֶר רוּת (מהדורת המכון האפיפיורי למקרא, רומא 1924)",
+    "translator": null,
+    "illustrator": null,
+    "publisher": "Pontificium Institutum Biblicum (Romae)",
+    "series": null,
+    "publication_year": 1924,
+    "language": "he",
+    "direction": "rtl",
+    "isbn": null,
+    "danacode": null,
+    "barcode": null,
+    "source_complete": true
+  },
+  "layout": {
+    "front_matter_pdf_pages": [1],
+    "narrative_pdf_page_range": [2, 12],
+    "end_matter_pdf_pages": [],
+    "printed_minus_pdf_offset": -1,
+    "front_cover_pdf_page": 1,
+    "back_cover_pdf_page": null,
+    "color_pdf_pages": [1],
+    "chapter_illustrations": {},
+    "front_matter_illustrations": []
+  },
+  "quality_notes": {
+    "missing_pages": [],
+    "notes": [
+      "Public-domain 1924 edition of the Book of Ruth (Libri Ruth Textum Hebraicum, ed. P. Paulus Joüon, Pontificium Institutum Biblicum, Rome, 1924), sourced from Internet Archive (libriruthtextumh01unse).",
+      "Hebrew biblical text transcribed verbatim with full Masoretic niqqud (vowels, dagesh, shin/sin dots, and maqaf); critical Latin/Greek textual-apparatus footnotes at the page bottoms are excluded from the Hebrew narrative edition."
+    ]
+  }
+}
