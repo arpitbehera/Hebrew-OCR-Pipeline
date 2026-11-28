@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & environment files
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*secret*
+*credential*
+id_rsa*
+id_ed25519*
+
+# Local OCR workspaces, toolchains & book deliverables
+work/
+output/
+deliverables/
+toolchain/
+*.pdf
+*.epub
+*.azw3
+*.mobi
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.traineddata
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~

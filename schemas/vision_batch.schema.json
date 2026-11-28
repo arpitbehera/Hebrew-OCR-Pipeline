@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HebrewVisionOCRBatchOutput",
+  "type": "object",
+  "required": ["batch_id", "pages"],
+  "properties": {
+    "batch_id": {"type": "integer", "minimum": 0},
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "pdf_page_number",
+          "page_role",
+          "printed_page_number",
+          "continues_previous_paragraph",
+          "continues_on_next_page",
+          "paragraphs",
+          "uncertain_passages"
+        ],
+        "properties": {
+          "pdf_page_number": {"type": "integer", "minimum": 1},
+          "page_role": {
+            "type": "string",
+            "enum": [
+              "front_cover",
+              "half_title",
+              "series_page",
+              "title_page",
+              "copyright_page",
+              "dedication",
+              "foreword",
+              "chapter_opening",
+              "chapter_body",
+              "appendix",
+              "toc",
+              "back_cover",
+              "blank"
+            ]
+          },
+          "printed_page_number": {"type": ["integer", "null"]},
+          "printed_page_number_visible": {"type": "boolean"},
+          "running_header": {"type": ["string", "null"]},
+          "chapter_number": {"type": ["integer", "null"]},
+          "chapter_title": {"type": ["string", "null"]},
+          "continues_previous_paragraph": {"type": "boolean"},
+          "continues_on_next_page": {"type": "boolean"},
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["text", "style", "scene_break_before", "formatting_spans"],
+              "properties": {
+                "text": {"type": "string"},
+                "style": {
+                  "type": "string",
+                  "enum": [
+                    "normal",
+                    "letter",
+                    "poem",
+                    "diary_harry",
+                    "diary_riddle",
+                    "diary_bold_italic",
+                    "inscription",
+                    "sign",
+                    "centered",
+                    "front_matter",
+                    "toc",
+                    "cover"
+                  ]
+                },
+                "scene_break_before": {"type": "boolean"},
+                "formatting_spans": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["text", "format"],
+                    "properties": {
+                      "text": {"type": "string"},
+                      "format": {
+                        "type": "string",
+                        "enum": ["italic", "bold", "bold_italic", "small_quote", "english"]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "uncertain_passages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["text", "reason"],
+              "properties": {
+                "text": {"type": "string"},
+                "reason": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

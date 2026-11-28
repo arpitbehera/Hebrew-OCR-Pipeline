@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HebrewDigitizedBook",
+  "type": "object",
+  "required": ["metadata", "front_matter", "chapters", "end_matter", "quality_report"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": [
+        "title",
+        "original_title",
+        "author",
+        "translator",
+        "illustrator",
+        "publisher",
+        "publication_year",
+        "language",
+        "direction",
+        "isbn",
+        "total_pdf_pages",
+        "total_chapters",
+        "source_complete"
+      ],
+      "properties": {
+        "title": {"type": "string"},
+        "subtitle": {"type": ["string", "null"]},
+        "original_title": {"type": ["string", "null"]},
+        "author": {"type": ["string", "null"]},
+        "translator": {"type": ["string", "null"]},
+        "illustrator": {"type": ["string", "null"]},
+        "publisher": {"type": ["string", "null"]},
+        "series": {"type": ["string", "null"]},
+        "publication_year": {"type": ["integer", "null"]},
+        "language": {"type": "string", "const": "he"},
+        "direction": {"type": "string", "const": "rtl"},
+        "isbn": {"type": ["string", "null"]},
+        "danacode": {"type": ["string", "null"]},
+        "barcode": {"type": ["string", "null"]},
+        "total_pdf_pages": {"type": "integer", "minimum": 1},
+        "total_chapters": {"type": "integer", "minimum": 0},
+        "source_complete": {"type": "boolean"}
+      }
+    },
+    "front_matter": {"type": "array"},
+    "chapters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "chapter_number",
+          "chapter_title",
+          "start_pdf_page",
+          "end_pdf_page",
+          "start_printed_page",
+          "end_printed_page",
+          "illustration",
+          "pages",
+          "reconstructed_paragraphs"
+        ]
+      }
+    },
+    "end_matter": {"type": "array"},
+    "quality_report": {
+      "type": "object",
+      "required": [
+        "pages_processed",
+        "pages_with_uncertainties",
+        "missing_pages",
+        "duplicate_pages",
+        "unresolved_ocr_errors",
+        "notes"
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "title": "",
+    "subtitle": null,
+    "original_title": null,
+    "author": "",
+    "translator": null,
+    "illustrator": null,
+    "publisher": null,
+    "series": null,
+    "publication_year": null,
+    "language": "he",
+    "direction": "rtl",
+    "isbn": null,
+    "danacode": null,
+    "barcode": null,
+    "source_complete": true
+  },
+  "layout": {
+    "front_matter_pdf_pages": [1, 2, 3, 4, 5],
+    "narrative_pdf_page_range": [6, 348],
+    "end_matter_pdf_pages": [349, 350],
+    "printed_minus_pdf_offset": 3,
+    "front_cover_pdf_page": 1,
+    "front_cover_xref": null,
+    "back_cover_pdf_page": 350,
+    "back_cover_xref": null,
+    "color_pdf_pages": [1, 350],
+    "chapter_illustrations": {
+      "1": {"pdf_page": 6, "xref": null, "crop_box_norm": null}
+    },
+    "front_matter_illustrations": [
+      {"id": "half_title_vignette", "pdf_page": 2, "xref": null, "crop_box_norm": [0.1, 0.33, 0.9, 0.82]}
+    ]
+  },
+  "quality_notes": {
+    "missing_pages": [],
+    "notes": []
+  }
+}
