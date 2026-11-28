@@ -78,6 +78,14 @@ Low-Quality Scanned PDF
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
+### How the OCR Works
+
+This pipeline uses a **dual-engine OCR strategy** rather than a single local model:
+
+1. **Local Baseline Anchor (Tesseract — not an LLM)**: In Stage 1 (`pipeline/preprocess.py`), **Tesseract 5.5** (`tessdata_best/heb`)—a traditional, lightweight local LSTM-based OCR engine rather than an LLM—runs on preprocessed 300–400 DPI page PNGs to produce a fast draft transcription with word counts and confidence scores, anchoring the text so no lines are accidentally skipped.
+2. **Primary Visual Transcription (Multimodal Vision LLM Agents)**: In Stage 2 (`workflows/vision_ocr_workflow.py`), parallel multimodal vision LLM agents (using your active agent model, e.g., Gemini) visually read every page image directly alongside the Tesseract draft to reconstruct the exact Hebrew text, niqqud (`ניקוד`), punctuation, formatting, and cross-page paragraph continuity.
+3. **Deterministic Audit & Independent Visual Proofreading**: In Stage 3 (`pipeline/audit.py` + `workflows/proofread_workflow.py`), a deterministic Python linguistic audit flags remaining orthographic, diacritic, quote, and divergence anomalies, and dispatches a second wave of independent multimodal vision LLM agents to visually verify and correct every flag against the scan images.
+
 ---
 
 ## Quickstart (End-to-End Run on a New Book)
